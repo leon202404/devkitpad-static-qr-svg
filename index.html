@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Static QR Code Vector SVG &amp; Print Reference — DevKitPad Open-Source Core</title>
+  <meta name="description" content="Zero-dependency single-path SVG QR renderer, Wi-Fi/vCard 3.0 escaping rules, ECC print chart, and zero-upload verification guide." />
+  <style>
+    :root { color-scheme: light dark; --bg: #ffffff; --fg: #111111; --muted: #555555; --border: #e5e5e5; --code: #f5f5f5; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0c0c0c; --fg: #f2f2f2; --muted: #a3a3a3; --border: #262626; --code: #171717; }
+    }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.65; }
+    main { max-width: 820px; margin: 0 auto; padding: 48px 20px 72px; }
+    h1, h2 { line-height: 1.25; letter-spacing: -0.02em; }
+    h1 { font-size: 2rem; margin: 0 0 12px; }
+    h2 { font-size: 1.25rem; margin-top: 36px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    p, li { color: var(--fg); }
+    .lead { color: var(--muted); font-size: 1.05rem; }
+    .cta { display: inline-block; margin-top: 14px; padding: 10px 18px; border-radius: 6px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; }
+    pre, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); border-radius: 4px; }
+    code { padding: 2px 5px; font-size: 0.9em; }
+    pre { padding: 14px; overflow-x: auto; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    ul.langs { display: flex; flex-wrap: wrap; gap: 10px 18px; padding: 0; list-style: none; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Static QR Code Vector SVG &amp; Print Reference</h1>
+    <p class="lead">
+      Open-source MIT reference for building permanent, zero-upload static QR codes with single-path vector SVG output (<code>shape-rendering="crispEdges"</code>), compliant Wi-Fi / vCard 3.0 escaping, and print contrast checks — extracted from
+      <a href="https://devkitpad.com/qr-code-generator?utm_source=pages.github.com">DevKitPad Free QR Code Generator</a>.
+    </p>
+    <p>
+      <a class="cta" href="https://devkitpad.com/qr-code-generator?utm_source=pages.github.com">Open Free QR Code Generator →</a>
+    </p>
+
+    <h2>1. Single-Path Vector SVG vs Wrapped Raster SVG</h2>
+    <p>
+      Standard naive QR renderers emit one <code>&lt;rect&gt;</code> per dark module (thousands of nodes, prone to sub-pixel hairline gaps in Illustrator and Figma) or embed a base64 PNG inside an <code>&lt;svg&gt;</code> tag. Merging adjacent horizontal dark modules into a single <code>&lt;path d="..."&gt;</code> cuts DOM size by ~70% and guarantees infinite print sharpness.
+    </p>
+    <pre><code>export function matrixPath(m, margin = 4) {
+  let d = ''
+  for (let r = 0; r &lt; m.size; r++) {
+    let c = 0
+    while (c &lt; m.size) {
+      if (!m.get(r, c)) { c++; continue }
+      let run = 1
+      while (c + run &lt; m.size &amp;&amp; m.get(r, c + run)) run++
+      d += `M${c + margin} ${r + margin}h${run}v1h-${run}z`
+      c += run
+    }
+  }
+  return d
+}</code></pre>
+
+    <h2>2. Print Error Correction (ECC) &amp; Quiet Zone Cheat Sheet</h2>
+    <table>
+      <thead>
+        <tr><th>Scenario</th><th>ECC Level</th><th>Quiet Zone</th><th>Recommended Format</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Web links, slides, flyers</td><td>M (15%)</td><td>4 modules</td><td>SVG or 512px PNG</td></tr>
+        <tr><td>Business cards, menus, outdoor posters</td><td>Q (25%)</td><td>4 modules</td><td>Vector SVG (<code>crispEdges</code>)</td></tr>
+        <tr><td>Center brand logo (<code>&lt;= 22%</code> width)</td><td>H (30%)</td><td>4 modules</td><td>Vector SVG or 1024px PNG</td></tr>
+        <tr><td>Long Wi-Fi / vCard 3.0 payloads</td><td>M (15%)</td><td>4 modules</td><td>1024px PNG or SVG</td></tr>
+      </tbody>
+    </table>
+
+    <h2>3. Zero-Upload Verification Checklist</h2>
+    <ol>
+      <li>Open DevTools Network panel with <strong>Preserve log</strong> enabled, or switch your device to Airplane Mode after page load.</li>
+      <li>Generate URL, Wi-Fi, vCard, or Logo QR codes and export PNG/SVG — confirm <strong>0 payload upload requests</strong>.</li>
+      <li>Inspect the decoded string in any raw QR scanner to verify it matches your exact URL/data with no short-link redirect.</li>
+    </ol>
+
+    <h2>4. Localized Static QR Code Generators (8 Languages)</h2>
+    <ul class="langs">
+      <li><a href="https://devkitpad.com/qr-code-generator?utm_source=pages.github.com">English — Free QR Code Generator</a></li>
+      <li><a href="https://devkitpad.com/ja/qr-code-generator?utm_source=pages.github.com">日本語 — 無料 QRコード作成ツール</a></li>
+      <li><a href="https://devkitpad.com/de/qr-code-generator?utm_source=pages.github.com">Deutsch — Kostenloser QR Code Generator</a></li>
+      <li><a href="https://devkitpad.com/pt-BR/qr-code-generator?utm_source=pages.github.com">Português (BR) — Gerador de QR Code Grátis</a></li>
+      <li><a href="https://devkitpad.com/es/qr-code-generator?utm_source=pages.github.com">Español — Crear Código QR Gratis</a></li>
+      <li><a href="https://devkitpad.com/ko/qr-code-generator?utm_source=pages.github.com">한국어 — 무료 QR코드 만들기</a></li>
+      <li><a href="https://devkitpad.com/fr/qr-code-generator?utm_source=pages.github.com">Français — Créer un QR Code Gratuit</a></li>
+      <li><a href="https://devkitpad.com/zh-TW/qr-code-generator?utm_source=pages.github.com">繁體中文 — 免費 QR Code 產生器</a></li>
+    </ul>
+
+    <p class="lead" style="margin-top:36px;">
+      Source code (MIT): <a href="https://github.com/leon202404/devkitpad-static-qr-svg">github.com/leon202404/devkitpad-static-qr-svg</a>
+    </p>
+  </main>
+</body>
+</html>
